@@ -8,6 +8,7 @@ const [categories,setCategories]=useState([]);
 const { updateParams, searchParams,filters } = useEventFilter();
 const activeFormat = searchParams.get("format") || filters.format;
 const activeIsPaid = searchParams.get("isPaid") ?? filters.isPaid;
+const activeCatgories = searchParams.get("category") || filters.category;
 
 useEffect(() => {
   async function fetchCategories() {
@@ -23,8 +24,10 @@ useEffect(() => {
   fetchCategories();
 }, []);
 
-
-
+const totalCategories = categories.reduce((sum, category) => {
+  return sum + category.eventCount;
+}, 0);
+console.log(totalCategories);
 function handleFormat(format){
  
     updateParams({format});
@@ -120,32 +123,40 @@ function handleFormat(format){
         <button
           type="button"
           onClick={() => updateParams({ category: "" })}
-          className="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer flex items-center gap-1.5 bg-[#1a1a1a] text-white shadow-sm"
+          className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer flex items-center gap-1.5 ${
+            activeCatgories === ""
+              ? "bg-stone-800 text-white border-stone-800"
+              : "bg-white border-[#DDD9CE] text-stone-600 hover:bg-stone-50"
+          }`}
         >
           <span>All Category</span>
-          <span className="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-white/20 text-white">
-            42
+
+          <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-white/20 text-white">
+            {totalCategories}
           </span>
         </button>
-        {categories.map((cat, i) => {
+
+        {categories.map((cat) => {
           return (
             <button
               key={cat.id || cat._id}
               type="button"
               onClick={() => updateParams({ category: cat.name })}
-              className="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer flex items-center gap-1.5 bg-white hover:bg-stone-100 text-stone-600 border border-[#E2DFD4]"
+              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer flex items-center gap-1.5 ${
+                activeCatgories === cat.name
+                  ? "bg-[#1a1a1a] text-white shadow-sm"
+                  : "bg-white text-stone-600"
+              }`}
             >
               <span>{cat.name}</span>
 
-              <span className="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-stone-100 text-stone-500">
+              <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-stone-100 text-stone-500">
                 {cat.eventCount || 0}
               </span>
             </button>
           );
         })}
-        {/* Arts category */}
       </div>
-
       {/* Format and pricing */}
       <div className="flex items-center justify-between text-xs text-stone-500 flex-wrap gap-2 pt-1">
         {/* Format selection */}
