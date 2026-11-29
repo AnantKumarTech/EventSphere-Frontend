@@ -5,32 +5,16 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useInView } from "react-intersection-observer";
 import EventFilterBar from "@/component/EventFilterBar";
-import { useDispatch, useSelector } from "react-redux";
-import { useSearchParams } from "react-router";
-import { setFormat, setIsPaid } from "@/store/slices/filterSlice";
+import { useEventFilter } from "@/hooks/useEventFilter";
 
 export default function ExplorePage() {
-  // Request tracking
+
   const activeRequestId = useRef(0);
-
-  // URL parameters
-  const [searchParams] = useSearchParams();
-
-  // Redux filters
-  const filters = useSelector((state) => state.filters);
-  const dispatch = useDispatch();
-
-  // View observer
+  const {apiQueryString,filters}=useEventFilter();
   const { ref: observer, inView } = useInView();
-
-  // Events storage
   const [events, setEvent] = useState([]);
-
-  // Loading states
   const [isLoading, setIsLoading] = useState(false);
   const [isMoreLoading, setIsMoreLoading] = useState(false);
-
-  // Pagination data
   const [pagination, setPagination] = useState({
     page: 1,
     total: 0,
@@ -48,20 +32,10 @@ export default function ExplorePage() {
       setIsMoreLoading(true);
     }
 
-    const params = new URLSearchParams();
-    params.set("page", String(page));
-
-    if (filters.format) {
-      params.set("format", filters.format);
-    }
-
-    if (filters.isPaid !== "") {
-      params.set("isPaid", String(filters.isPaid));
-    }
-
+    let str=[`${apiQueryString()}`,`page=${page}`].filter(Boolean).join("&");
     try {
       const { data: event, pagination } = await api.get(
-        `/api/events?${params.toString()}`,
+        `/api/events?${str}`,
       );
 
     
@@ -91,32 +65,12 @@ export default function ExplorePage() {
     }
   }
 
-  // URL synchronization
-  useEffect(() => {
-    // URL filter values
-    const urlFormat = searchParams.get("format");
-    const urlIsPaid = searchParams.get("isPaid");
 
-    // Format synchronization
-    if (urlFormat) {
-      dispatch(setFormat(urlFormat));
-    } else {
-      dispatch(setFormat(""));
-    }
-
-    // Pricing synchronization
-    if (urlIsPaid !== "" && urlIsPaid !== null) {
-      console.log(urlIsPaid);
-      dispatch(setIsPaid(urlIsPaid === "true" ? true : false));
-    } else {
-      dispatch(setIsPaid(""));
-    }
-  }, [dispatch, searchParams]);
 
   // Filter fetching
   useEffect(() => {
     fetchEvent(1, false);
-  }, [filters.format, filters.isPaid]);
+  }, [filters]);
 
   // Infinite scrolling
   useEffect(() => {
@@ -181,6 +135,9 @@ export default function ExplorePage() {
           </span>
         </div>
       </div>
+
+
+
 
       {/* Events display */}
       {isLoading ? (

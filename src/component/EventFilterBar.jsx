@@ -1,41 +1,37 @@
-import { setFormat, setIsPaid } from "@/store/slices/filterSlice";
-import React from "react";
-import { useDispatch, useSelector } from "react-redux";
-import { useSearchParams } from "react-router";
+import { useEventFilter } from "@/hooks/useEventFilter";
+import api from "@/lib/axios";
+import { useEffect, useState } from "react";
+
 
 function EventFilterBar() {
-  // Redux dispatch
-  const dispach = useDispatch();
+const [categories,setCategories]=useState([]);
+const { updateParams, searchParams,filters } = useEventFilter();
+const activeFormat = searchParams.get("format") || filters.format;
+const activeIsPaid = searchParams.get("isPaid") ?? filters.isPaid;
 
-  // Redux filters
-  const filter = useSelector((state) => state.filters);
+useEffect(() => {
+  async function fetchCategories() {
+    try {
+      const { data } = await api.get("/api/categories");
 
-  // URL parameters
-  const [searchParams, setSearchParam] = useSearchParams();
-
-  // Active format
-  const activeFormat = searchParams.get("format") || filter.format;
-
-  // Active pricing
-  const activeIsPaid = searchParams.get("isPaid") ?? filter.isPaid;
-
-  // Pricing handler
-  function handleIsPaid(entry) {
-    dispach(setIsPaid(entry));
-
-    // Copy parameters
-    const params = new URLSearchParams(searchParams);
-
-    if (entry === "") {
-      params.delete("isPaid");
-    } else if (typeof entry === "boolean") {
-      params.set("isPaid", String(entry));
-    } else {
-      params.delete("isPaid");
+      setCategories(data);
+    } catch (error) {
+      console.log(error);
     }
+  }
 
-    // Update URL
-    setSearchParam(params);
+  fetchCategories();
+}, []);
+
+
+
+function handleFormat(format){
+ 
+    updateParams({format});
+  }
+  function handleIsPaid(entry) {
+   
+      updateParams({ isPaid:entry });
   }
 
   return (
@@ -123,68 +119,31 @@ function EventFilterBar() {
         {/* All categories */}
         <button
           type="button"
+          onClick={() => updateParams({ category: "" })}
           className="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer flex items-center gap-1.5 bg-[#1a1a1a] text-white shadow-sm"
         >
-          <span>All Disciplines</span>
+          <span>All Category</span>
           <span className="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-white/20 text-white">
             42
           </span>
         </button>
+        {categories.map((cat, i) => {
+          return (
+            <button
+              key={cat.id || cat._id}
+              type="button"
+              onClick={() => updateParams({ category: cat.name })}
+              className="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer flex items-center gap-1.5 bg-white hover:bg-stone-100 text-stone-600 border border-[#E2DFD4]"
+            >
+              <span>{cat.name}</span>
 
-        {/* Technology category */}
-        <button
-          type="button"
-          className="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer flex items-center gap-1.5 bg-white hover:bg-stone-100 text-stone-600 border border-[#E2DFD4]"
-        >
-          <span>Technology & AI</span>
-          <span className="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-stone-100 text-stone-500">
-            14
-          </span>
-        </button>
-
-        {/* Music category */}
-        <button
-          type="button"
-          className="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer flex items-center gap-1.5 bg-white hover:bg-stone-100 text-stone-600 border border-[#E2DFD4]"
-        >
-          <span>Live Music & Concerts</span>
-          <span className="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-stone-100 text-stone-500">
-            9
-          </span>
-        </button>
-
-        {/* Startup category */}
-        <button
-          type="button"
-          className="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer flex items-center gap-1.5 bg-white hover:bg-stone-100 text-stone-600 border border-[#E2DFD4]"
-        >
-          <span>Startups & Venture Capital</span>
-          <span className="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-stone-100 text-stone-500">
-            8
-          </span>
-        </button>
-
-        {/* Fitness category */}
-        <button
-          type="button"
-          className="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer flex items-center gap-1.5 bg-white hover:bg-stone-100 text-stone-600 border border-[#E2DFD4]"
-        >
-          <span>Fitness & Marathons</span>
-          <span className="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-stone-100 text-stone-500">
-            5
-          </span>
-        </button>
-
+              <span className="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-stone-100 text-stone-500">
+                {cat.eventCount || 0}
+              </span>
+            </button>
+          );
+        })}
         {/* Arts category */}
-        <button
-          type="button"
-          className="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer flex items-center gap-1.5 bg-white hover:bg-stone-100 text-stone-600 border border-[#E2DFD4]"
-        >
-          <span>Arts & Culture</span>
-          <span className="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-stone-100 text-stone-500">
-            4
-          </span>
-        </button>
       </div>
 
       {/* Format and pricing */}
@@ -196,21 +155,7 @@ function EventFilterBar() {
             <button
               key={i}
               type="button"
-              onClick={() => {
-                dispach(setFormat(f));
-
-                // Copy parameters
-                const params = new URLSearchParams(searchParams);
-
-                if (f) {
-                  params.set("format", f);
-                } else {
-                  params.delete("format");
-                }
-
-                // Update URL
-                setSearchParam(params);
-              }}
+              onClick={() => handleFormat(f)}
               className={`px-2.5 py-1 rounded-lg border text-xs font-medium capitalize transition-all cursor-pointer  ${activeFormat === f ? "bg-stone-800 text-white border-stone-800" : "bg-white border-[#DDD9CE] text-stone-600 hover:bg-stone-50"}`}
             >
               {f === "" ? "All Formats" : f}
