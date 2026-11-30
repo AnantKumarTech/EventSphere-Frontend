@@ -1,6 +1,7 @@
 import { useEventFilter } from "@/hooks/useEventFilter";
 import api from "@/lib/axios";
 import { useEffect, useState } from "react";
+import { useMemo } from "react";
 
 
 function EventFilterBar() {
@@ -8,26 +9,31 @@ const [categories,setCategories]=useState([]);
 const { updateParams, searchParams,filters } = useEventFilter();
 const activeFormat = searchParams.get("format") || filters.format;
 const activeIsPaid = searchParams.get("isPaid") ?? filters.isPaid;
-const activeCatgories = searchParams.get("category") || filters.category;
+const activeCategory = searchParams.get("category") || filters.category;
+ const [isCategoriesLoading, setIsCategoriesLoading] = useState(false);
 
 useEffect(() => {
   async function fetchCategories() {
+      setIsCategoriesLoading(true);
     try {
       const { data } = await api.get("/api/categories");
 
       setCategories(data);
     } catch (error) {
       console.log(error);
+        setIsCategoriesLoading(false);
     }
   }
 
   fetchCategories();
 }, []);
+const totalCategoryEvent = useMemo(() => {
+  return categories.reduce((sum, category) => {
+    return sum + category.eventCount;
+  }, 0);
+}, [categories]);
+console.log(totalCategoryEvent);
 
-const totalCategories = categories.reduce((sum, category) => {
-  return sum + category.eventCount;
-}, 0);
-console.log(totalCategories);
 function handleFormat(format){
  
     updateParams({format});
@@ -124,38 +130,55 @@ function handleFormat(format){
           type="button"
           onClick={() => updateParams({ category: "" })}
           className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer flex items-center gap-1.5 ${
-            activeCatgories === ""
+            activeCategory === ""
               ? "bg-stone-800 text-white border-stone-800"
               : "bg-white border-[#DDD9CE] text-stone-600 hover:bg-stone-50"
           }`}
         >
           <span>All Category</span>
-
-          <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-white/20 text-white">
-            {totalCategories}
-          </span>
-        </button>
-
-        {categories.map((cat) => {
-          return (
-            <button
-              key={cat.id || cat._id}
-              type="button"
-              onClick={() => updateParams({ category: cat.name })}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer flex items-center gap-1.5 ${
-                activeCatgories === cat.name
-                  ? "bg-[#1a1a1a] text-white shadow-sm"
-                  : "bg-white text-stone-600"
+          {isCategoriesLoading && (
+            <span
+              className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-stone-100 text-stone-500 ${
+                activeCategory === ""
+                  ? "bg-white/20 text-white"
+                  : "bg-stone-100 text-stone-600"
               }`}
             >
-              <span>{cat.name}</span>
+              {totalCategoryEvent}
+            </span>
+          )}
+        </button>
 
-              <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-stone-100 text-stone-500">
-                {cat.eventCount || 0}
-              </span>
-            </button>
-          );
-        })}
+        {!isCategoriesLoading
+          ? [...Array(5)].map((_, i) => (
+              <div
+                key={i}
+                className="h-8 w-24 rounded-full bg-stone-200 animate-pulse shrink-0"
+              />
+            ))
+          : categories.map((cat) => (
+              <button
+                key={cat._id || cat.id}
+                type="button"
+                onClick={() => updateParams({ category: cat.name })}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer flex items-center gap-1.5 ${
+                  activeCategory === cat.name
+                    ? "bg-stone-800 text-white border-stone-800"
+                    : "bg-white border-[#DDD9CE] text-stone-600 hover:bg-stone-50"
+                }`}
+              >
+                <span>{cat.name}</span>
+                <span
+                  className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-stone-100 text-stone-500 ${
+                    activeCategory === cat.name
+                      ? "bg-white/20 text-white"
+                      : "bg-stone-100 text-stone-600"
+                  }`}
+                >
+                  {cat.eventCount || 0}
+                </span>
+              </button>
+            ))}
       </div>
       {/* Format and pricing */}
       <div className="flex items-center justify-between text-xs text-stone-500 flex-wrap gap-2 pt-1">
