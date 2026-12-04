@@ -1,5 +1,7 @@
+import { useDebounce } from "@/hooks/useDebounce";
 import { useEventFilter } from "@/hooks/useEventFilter";
 import api from "@/lib/axios";
+import { Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useMemo } from "react";
 
@@ -10,7 +12,16 @@ const { updateParams, searchParams,filters } = useEventFilter();
 const activeFormat = searchParams.get("format") || filters.format;
 const activeIsPaid = searchParams.get("isPaid") ?? filters.isPaid;
 const activeCategory = searchParams.get("category") || filters.category;
- const [isCategoriesLoading, setIsCategoriesLoading] = useState(false);
+const [isCategoriesLoading, setIsCategoriesLoading] = useState(false);
+const [searchVal,setSearchVal]=useState("");
+filters.search=searchVal;
+console.log(searchVal);
+  const debouncedValue = useDebounce(searchVal, 350);
+useEffect(()=>{
+    
+    updateParams({ search:debouncedValue.trim() });
+},[debouncedValue])
+
 
 useEffect(() => {
   async function fetchCategories() {
@@ -32,7 +43,6 @@ const totalCategoryEvent = useMemo(() => {
     return sum + category.eventCount;
   }, 0);
 }, [categories]);
-console.log(totalCategoryEvent);
 
 function handleFormat(format){
  
@@ -49,11 +59,14 @@ function handleFormat(format){
       <div className="bg-white rounded-2xl border border-[#EBE8DF] p-3 shadow-subtle flex flex-col md:flex-row items-stretch md:items-center gap-3">
         {/* Search input */}
         <div className="relative flex-1">
-          <span className="text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 text-xs">
-            🔍
-          </span>
+          <Search className="text-stone-400 w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-xs" />
+        
           <form>
             <input
+              onChange={(e)=>setSearchVal(e.target.value)
+               
+                
+              }
               type="text"
               name="search"
               placeholder="Search by topic, category, artist, city, or venue..."
