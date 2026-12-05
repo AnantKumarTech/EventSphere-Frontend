@@ -1,66 +1,80 @@
 import { useDebounce } from "@/hooks/useDebounce";
 import { useEventFilter } from "@/hooks/useEventFilter";
 import api from "@/lib/axios";
-import { Search, X } from "lucide-react";
+import { ChevronDown, MapPin, Search, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useMemo } from "react";
 
-
+const CITIES = [
+  "All",
+  "Bengaluru",
+  "Mumbai",
+  "Delhi NCR",
+  "Pune",
+  "Hyderabad",
+  "Jaipur",
+  "Goa",
+  "Kolkata",
+  "Ahmedabad",
+  "Chennai",
+  "Chandigarh",
+];
 function EventFilterBar() {
-const [categories,setCategories]=useState([]);
-const { updateParams, searchParams,filters } = useEventFilter();
-const activeFormat = searchParams.get("format") || filters.format;
-const activeIsPaid = searchParams.get("isPaid") ?? filters.isPaid;
-const activeCategory = searchParams.get("category") || filters.category;
-const [isCategoriesLoading, setIsCategoriesLoading] = useState(false);
-const [searchVal, setSearchVal] = useState(filters.search);
+  const [categories, setCategories] = useState([]);
+  const { updateParams, searchParams, filters } = useEventFilter();
+  const activeFormat = searchParams.get("format") || filters.format;
+  const activeIsPaid = searchParams.get("isPaid") ?? filters.isPaid;
+  const activeCategory = searchParams.get("category") || filters.category;
+  const [isCategoriesLoading, setIsCategoriesLoading] = useState(false);
+  const [searchVal, setSearchVal] = useState(filters.search);
   function handleSearch(e) {
     e.preventDefault();
     updateParams({ search: searchVal.trim() });
   }
-   function clearSearch() {
-     setSearchVal("");
-     updateParams({ search: "" });
-   }
-const isDebouncing =searchVal.trim()!=filters.search.trim();
+  function clearSearch() {
+    setSearchVal("");
+    updateParams({ search: "" });
+  }
+  function handleChangeCity(city) {
+    updateParams({ city: city === "All" ? "" : city });
+  }
+  const isDebouncing = searchVal.trim() != filters.search.trim();
 
   const debouncedValue = useDebounce(searchVal, 350);
   console.log(filters.search);
   console.log({ searchVal, debouncedValue });
-useEffect(()=>{
-    if (debouncedValue.trim()!=filters.search){ 
-      updateParams({ search: debouncedValue.trim() });}
-},[debouncedValue,filters.search])
-
-
-useEffect(() => {
-  async function fetchCategories() {
-      setIsCategoriesLoading(true);
-    try {
-      const { data } = await api.get("/api/categories");
-
-      setCategories(data);
-    } catch (error) {
-      console.log(error);
-        setIsCategoriesLoading(false);
+  useEffect(() => {
+    if (debouncedValue.trim() != filters.search) {
+      updateParams({ search: debouncedValue.trim() });
     }
-  }
+  }, [debouncedValue, filters.search]);
 
-  fetchCategories();
-}, []);
-const totalCategoryEvent = useMemo(() => {
-  return categories.reduce((sum, category) => {
-    return sum + category.eventCount;
-  }, 0);
-}, [categories]);
+  useEffect(() => {
+    async function fetchCategories() {
+      setIsCategoriesLoading(true);
+      try {
+        const { data } = await api.get("/api/categories");
 
-function handleFormat(format){
- 
-    updateParams({format});
+        setCategories(data);
+      } catch (error) {
+        console.log(error);
+        setIsCategoriesLoading(false);
+      }
+    }
+
+    fetchCategories();
+  }, []);
+  const totalCategoryEvent = useMemo(() => {
+    return categories.reduce((sum, category) => {
+      return sum + category.eventCount;
+    }, 0);
+  }, [categories]);
+
+  function handleFormat(format) {
+    updateParams({ format });
   }
   function handleIsPaid(entry) {
-   
-      updateParams({ isPaid:entry });
+    updateParams({ isPaid: entry });
   }
 
   return (
@@ -101,24 +115,23 @@ function handleFormat(format){
 
         {/* Location filter */}
         <div className="relative min-w-37.5">
-          <span className="text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-xs">
-            📍
-          </span>
+          <MapPin className="text-stone-400 absolute w-4 h-4 left-3 top-1/2 -translate-y-1/2 pointer-events-none text-xs" />
           <select
+            value={filters.city}
             name="city"
+            onChange={(e) => handleChangeCity(e.target.value)}
             className="w-full pl-8 pr-7 py-2 text-xs font-medium rounded-xl bg-[#FAF9F5] border border-[#DDD9CE] focus:border-[#E65100] outline-none text-stone-800 appearance-none cursor-pointer"
           >
-            <option value="All">All Locations</option>
-            <option value="Bengaluru">Bengaluru</option>
-            <option value="Mumbai">Mumbai</option>
-            <option value="Delhi NCR">Delhi NCR</option>
-            <option value="Pune">Pune</option>
-            <option value="Hyderabad">Hyderabad</option>
-            <option value="Jaipur">Jaipur</option>
+            {CITIES.map((city, i) => (
+              <option value={city} key={i}>
+                {city === "All" ? "All locations" : city}
+              </option>
+            ))}
+            {!CITIES.includes(filters.city) && (
+              <option value={filters.city}>{filters.city}</option>
+            )}
           </select>
-          <span className="text-stone-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-xs">
-            ▼
-          </span>
+          <ChevronDown className="text-stone-400 w-4 h-4 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-xs" />
         </div>
 
         {/* Date filter */}
