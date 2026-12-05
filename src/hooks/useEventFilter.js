@@ -12,7 +12,7 @@ export function useEventFilter() {
         isPaidParam === "true" ? true : isPaidParam === "false" ? false : "",
       category: searchParams.get("category") || "",
       search: searchParams.get("search") || "",
-      city: searchParams.get("city") || "",
+      city: searchParams.get("city") || "All",
     };
   }, [searchParams]);
   function updateParams(updates) {

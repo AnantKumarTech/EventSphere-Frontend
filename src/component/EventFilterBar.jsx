@@ -1,7 +1,7 @@
 import { useDebounce } from "@/hooks/useDebounce";
 import { useEventFilter } from "@/hooks/useEventFilter";
 import api from "@/lib/axios";
-import { ChevronDown, MapPin, Search, X } from "lucide-react";
+import { Calendar, ChevronDown, MapPin, Search, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useMemo } from "react";
 
@@ -135,14 +135,14 @@ function EventFilterBar() {
         </div>
 
         {/* Date filter */}
-        <div className="relative">
+        <div className="relative min-w-35">
           <button
             type="button"
-            className="flex items-center gap-2 px-3 py-2 text-xs font-medium rounded-xl border transition-all cursor-pointer select-none bg-[#FAF9F5] border-[#DDD9CE] text-stone-700 hover:bg-stone-100"
+            className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium rounded-xl border transition-all cursor-pointer select-none bg-[#FAF9F5] border-[#DDD9CE] text-stone-700 hover:bg-stone-100"
           >
-            <span>📅</span>
-            <span>Filter by Date</span>
-            <span className="text-stone-400 text-xs">▼</span>
+            <Calendar className="text-stone-400 w-4 h-4 absolute  left-3 top-1/2 -translate-y-1/2 pointer-events-none text-xs" />
+            <span className="pl-8 pr-7">Filter by Date</span>
+            <ChevronDown className="text-stone-400 w-4 h-4 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-xs" />
           </button>
         </div>
 
