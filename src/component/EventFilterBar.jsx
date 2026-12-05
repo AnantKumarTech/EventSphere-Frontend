@@ -35,6 +35,11 @@ function EventFilterBar() {
     setSearchVal("");
     updateParams({ search: "" });
   }
+   function handleSorting(e) {
+   const [sort, order] = e.target.value.split("_");
+   updateParams({order,sort});
+   
+   }
   function handleChangeCity(city) {
     updateParams({ city: city === "All" ? "" : city });
   }
@@ -150,10 +155,11 @@ function EventFilterBar() {
         <div className="relative min-w-35">
           <select
             name="sort"
+            onClick={handleSorting}
             className="w-full px-3 py-2 text-xs font-medium rounded-xl bg-[#FAF9F5] border border-[#DDD9CE] focus:border-[#E65100] outline-none text-stone-800 appearance-none cursor-pointer"
           >
-            <option value="startDate_asc">Earliest First</option>
-            <option value="startDate_desc">Latest First</option>
+            <option value="startDate_asc">Soonest First</option>
+            <option value="startDate_desc">Furthest First</option>
             <option value="price_asc">Price: Low to High</option>
             <option value="price_desc">Price: High to Low</option>
             <option value="title_asc">Title: A – Z</option>

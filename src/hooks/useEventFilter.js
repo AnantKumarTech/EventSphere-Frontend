@@ -13,6 +13,8 @@ export function useEventFilter() {
       category: searchParams.get("category") || "",
       search: searchParams.get("search") || "",
       city: searchParams.get("city") || "All",
+      sort: searchParams.get("sort") || "sartDate",
+      order: searchParams.get("order") || "asc",
     };
   }, [searchParams]);
   function updateParams(updates) {
