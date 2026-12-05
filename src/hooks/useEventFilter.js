@@ -42,10 +42,28 @@ export function useEventFilter() {
     // }
     return params.toString();
   }
+  function resetFilters(){
+    setSearchParam(new URLSearchParams())
+  }
+  const handleReset = useMemo(() => {
+    return Boolean(
+      filters.search ||
+      filters.category ||
+      filters.city !== "All" ||
+      filters.format ||
+      filters.isPaid !=="" ||
+      filters.order !== "asc" 
+      ||
+      filters.sort !== "sartDate"
+    );
+  }, [filters]);
+  console.log(handleReset);
   return {
     updateParams,
     searchParams,
     apiQueryString,
+    resetFilters,
     filters,
+    handleReset,
   };
 }

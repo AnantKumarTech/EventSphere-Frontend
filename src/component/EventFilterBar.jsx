@@ -1,7 +1,7 @@
 import { useDebounce } from "@/hooks/useDebounce";
 import { useEventFilter } from "@/hooks/useEventFilter";
 import api from "@/lib/axios";
-import { Calendar, ChevronDown, MapPin, Search, X } from "lucide-react";
+import { Calendar, ChevronDown, MapPin, Rotate3D, Rotate3DIcon, RotateCcw, Search, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useMemo } from "react";
 
@@ -21,7 +21,8 @@ const CITIES = [
 ];
 function EventFilterBar() {
   const [categories, setCategories] = useState([]);
-  const { updateParams, searchParams, filters } = useEventFilter();
+  const { updateParams, searchParams, filters, handleReset, resetFilters } =
+    useEventFilter();
   const activeFormat = searchParams.get("format") || filters.format;
   const activeIsPaid = searchParams.get("isPaid") ?? filters.isPaid;
   const activeCategory = searchParams.get("category") || filters.category;
@@ -35,6 +36,7 @@ function EventFilterBar() {
     setSearchVal("");
     updateParams({ search: "" });
   }
+
    function handleSorting(e) {
    const [sort, order] = e.target.value.split("_");
    updateParams({order,sort});
@@ -170,13 +172,16 @@ function EventFilterBar() {
         </div>
 
         {/* Reset button */}
-        <button
-          type="button"
-          className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 rounded-xl transition-colors shrink-0 cursor-pointer"
-        >
-          <span>🔄</span>
-          <span>Reset</span>
-        </button>
+        {handleReset && (
+          <button
+            onClick={resetFilters}
+            type="button"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 rounded-xl transition-colors shrink-0 cursor-pointer"
+          >
+            <RotateCcw className="w-4 h-4" />
+            <span>Reset</span>
+          </button>
+        )}
       </div>
 
       {/* Category filters */}
