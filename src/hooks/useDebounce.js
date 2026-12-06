@@ -1,6 +1,6 @@
 // function searchEvent(query) {
 //   //api calls
-//   console.log("searching...", query);
+
 // }
 
 import { useEffect, useState } from "react";

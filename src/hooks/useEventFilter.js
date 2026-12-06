@@ -57,7 +57,7 @@ export function useEventFilter() {
       filters.sort !== "sartDate"
     );
   }, [filters]);
-  console.log(handleReset);
+
   return {
     updateParams,
     searchParams,
