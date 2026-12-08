@@ -1,6 +1,7 @@
 import { useDebounce } from "@/hooks/useDebounce";
 import { useEventFilter } from "@/hooks/useEventFilter";
 import api from "@/lib/axios";
+import { format, parseISO } from "date-fns";
 import { Calendar, ChevronDown, MapPin, Rotate3D, Rotate3DIcon, RotateCcw, Search, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useMemo } from "react";
@@ -21,6 +22,7 @@ const CITIES = [
   "Chandigarh",
 ];
 function EventFilterBar() {
+  
   const [categories, setCategories] = useState([]);
   const { updateParams, searchParams, filters, handleReset, resetFilters }=useEventFilter();
   const activeFormat = searchParams.get("format") || filters.format;
@@ -31,6 +33,56 @@ function EventFilterBar() {
   const [isDatePickerOpen, setIsDatePickerOpen]=useState(false);
   const [calendarTab, setCalendarTab] = useState("dates");
   
+   const [range, setRange] = useState({
+     from: filters.startDate ? parseISO(filters.startDate) : undefined,
+     to: filters.endDate ? parseISO(filters.endDate) : undefined,
+   });
+  function handleRangeSelect(_, triggerDate) {
+    if(!triggerDate){
+    setRange({ from: undefined, to: undefined });
+    updateParams({
+       startDate: null, endDate: null 
+    });
+    }
+    let clickedTime=new Date(triggerDate).getTime();
+     let fromTime = range.from ? new Date(range.from).getTime() : undefined;
+     let toTime = range.to ? new Date(range.to).getTime() : undefined;
+     let hasRangeActive = Boolean(fromTime && toTime && fromTime !== toTime);
+       let nextRange;
+
+       // if (clickedTime === fromTime || clickedTime === toTime) {
+       //   // double click
+       //   nextRange = { from: triggerDate, to: triggerDate };
+       // } else if (clickedTime < fromTime) {
+       //   // clicked on past date -> reset
+       //   nextRange = { from: triggerDate, to: triggerDate };
+       // } else if (hasRangeActive) {
+       //   //if full range was active
+       //   nextRange = { from: triggerDate, to: triggerDate };
+       // } else if (clickedTime > fromTime) {
+       //   // clicked on future date -> select range
+       //   nextRange = { from: range.from, to: triggerDate };
+       // } else {
+       //   //inital/ single click
+       //   nextRange = { from: triggerDate, to: triggerDate };
+       // }
+
+       if (!hasRangeActive && clickedTime > fromTime) {
+         // clicked on future date -> select range
+         nextRange = { from: range.from, to: triggerDate };
+       } else {
+         //inital/ single click
+         nextRange = { from: triggerDate, to: triggerDate };
+       }
+
+       setRange(nextRange);
+       updateParams({
+         startDate: format(nextRange.from, "yyyy-MM-dd"),
+         endDate: format(nextRange.to, "yyyy-MM-dd"),
+       });
+
+  }
+
   
   function handleSearch(e) {
     e.preventDefault();
@@ -183,11 +235,18 @@ function EventFilterBar() {
                   {/* Dual-Month Airbnb-style DayPicker */}
                   <div className="flex justify-center overflow-x-auto py-1">
                     <DayPicker
-                      className="airbnb-day-picker"
                       mode="range"
                       pagedNavigation
                       numberOfMonths={2}
                       navLayout="around"
+                      disabled={{ before: new Date() }}
+                      className="airbnb-day-picker"
+                      selected={range}
+                      onSelect={handleRangeSelect}
+                      formatters={{
+                        formatWeekdayName: (date) =>
+                          ["S", "M", "T", "W", "T", "F", "S"][date.getDay()],
+                      }}
                     />
                   </div>
                 </>

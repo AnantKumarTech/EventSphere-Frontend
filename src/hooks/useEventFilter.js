@@ -15,6 +15,8 @@ export function useEventFilter() {
       city: searchParams.get("city") || "All",
       sort: searchParams.get("sort") || "sartDate",
       order: searchParams.get("order") || "asc",
+      startDate: searchParams.get("startDate") || null,
+      endDate: searchParams.get("endDate") || null,
     };
   }, [searchParams]);
   function updateParams(updates) {
