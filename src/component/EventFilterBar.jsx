@@ -347,7 +347,10 @@ function EventFilterBar() {
         {/* Reset button */}
         {handleReset && (
           <button
-            onClick={resetFilters}
+            onClick={()=>{resetFilters();
+               setSearchVal("");}
+            }
+           
             type="button"
             className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 rounded-xl transition-colors shrink-0 cursor-pointer"
           >
